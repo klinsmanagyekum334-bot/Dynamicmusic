@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin — {{ app_name }}</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        :root { --green: #1db954; --bg: #0a0a0a; --card: #161616; --text: #eee; --muted: #888; --line: #222; }
+        body { font-family: -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+        header { position: sticky; top: 0; z-index: 100; background: rgba(10,10,10,0.92); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); padding: 14px 20px; height: 60px; display: flex; align-items: center; justify-content: space-between; }
+        .logo { font-size: 18px; font-weight: bold; color: var(--green); letter-spacing: 1px; display: flex; align-items: center; gap: 8px; }
+        .logo-dot { width: 10px; height: 10px; background: var(--green); border-radius: 50%; }
+        .badge { font-size: 10px; padding: 3px 8px; background: rgba(29,185,84,0.15); color: var(--green); border-radius: 999px; letter-spacing: 1px; margin-left: 8px; }
+        .actions { display: flex; gap: 8px; }
+        .btn { background: transparent; border: 1px solid #2a2a2a; color: var(--text); padding: 8px 16px; border-radius: 999px; font-size: 13px; cursor: pointer; text-decoration: none; transition: all 0.2s; }
+        .btn:hover { border-color: var(--green); color: var(--green); }
+        .btn.danger:hover { border-color: #e74c3c; color: #e74c3c; }
+        .wrap { max-width: 900px; margin: 0 auto; padding: 30px 20px 60px; }
+        .welcome { background: radial-gradient(ellipse at top left, rgba(29,185,84,0.18), transparent 60%), radial-gradient(ellipse at bottom right, rgba(52,152,219,0.15), transparent 60%), linear-gradient(135deg, #0f0f0f, #1a1a1a); border: 1px solid var(--line); border-radius: 16px; padding: 28px; margin-bottom: 24px; }
+        .welcome h1 { font-size: 24px; margin-bottom: 6px; }
+        .welcome h1 span { color: var(--green); }
+        .welcome p { color: var(--muted); font-size: 14px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+        .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px; transition: transform 0.2s, border-color 0.2s; cursor: pointer; text-decoration: none; color: inherit; display: block; }
+        .card:hover { transform: translateY(-3px); border-color: var(--green); }
+        .card-icon { font-size: 28px; margin-bottom: 14px; }
+        .card h3 { font-size: 16px; margin-bottom: 6px; }
+        .card p { color: var(--muted); font-size: 13px; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo"><span class="logo-dot"></span> {{ app_name }} <span class="badge">ADMIN</span></div>
+        <div class="actions">
+            <a href="/" class="btn">View Site</a>
+            <a href="/logout" class="btn danger">Logout</a>
+        </div>
+    </header>
+
+    <div class="wrap">
+        <div class="welcome">
+            <h1>Welcome back, <span>Owner</span></h1>
+            <p>Manage your music, uploads, and settings below.</p>
+        </div>
+
+        <div class="grid">
+            <a href="/admin/upload" class="card">
+                <div class="card-icon">🎵</div>
+                <h3>Upload Music</h3>
+                <p>Add new tracks (Music or Instrumental) and set prices.</p>
+            </a>
+            <a href="/admin/settings" class="card">
+                <div class="card-icon">⚙️</div>
+                <h3>Settings</h3>
+                <p>Change password, set hero image, preview limit, and app text.</p>
+            </a>
+            <a href="#" class="card">
+                <div class="card-icon">💰</div>
+                <h3>Sales & Payments</h3>
+                <p>See purchases and payouts.</p>
+            </a>
+        </div>
+    </div>
+</body>
+</html>

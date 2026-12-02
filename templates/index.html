@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ app_name }}</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        :root { --green: #1db954; --bg: #0a0a0a; --card: #181818; --card-hover: #282828; --text: #eee; --muted: #888; --line: #1a1a1a; }
+        body { font-family: -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+        #splash { position: fixed; inset: 0; background: #0a0a0a; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; transition: opacity 0.8s ease; }
+        #splash.hide { opacity: 0; pointer-events: none; }
+        .vinyl-wrap { width: 220px; height: 220px; position: relative; animation: spin 2s linear infinite; filter: drop-shadow(0 0 25px rgba(29,185,84,0.6)); }
+        .vinyl { width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle, #222 0%, #111 40%, #000 55%, #111 70%, #000 100%), repeating-radial-gradient(circle, #111 0px, #111 2px, #000 3px, #000 4px); position: relative; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 40px rgba(255,255,255,0.05); }
+        .vinyl::before { content: ""; position: absolute; width: 65%; height: 65%; border-radius: 50%; background: radial-gradient(circle, #333 0%, #1a1a1a 60%, transparent 70%); }
+        .label { width: 34%; height: 34%; border-radius: 50%; background: radial-gradient(circle, #1db954, #0d7a35); position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; font-weight: bold; color: #000; font-size: 13px; letter-spacing: 1px; }
+        .label::after { content: ""; position: absolute; width: 10px; height: 10px; background: #0a0a0a; border-radius: 50%; box-shadow: 0 0 0 3px #000; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .splash-text { margin-top: 30px; font-size: 22px; letter-spacing: 4px; color: var(--green); font-weight: bold; animation: pulse 1.5s ease-in-out infinite; }
+        .splash-sub { margin-top: 8px; font-size: 12px; color: var(--muted); letter-spacing: 3px; }
+        @keyframes pulse { 0%,100% { opacity: 0.6; } 50% { opacity: 1; } }
+
+        #main { opacity: 0; transition: opacity 0.8s ease; }
+        #main.show { opacity: 1; }
+
+        header { position: sticky; top: 0; z-index: 100; background: rgba(10,10,10,0.92); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); padding: 14px 20px; height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .logo { font-size: 20px; font-weight: bold; color: var(--green); letter-spacing: 1px; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+        .logo-dot { width: 10px; height: 10px; background: var(--green); border-radius: 50%; animation: pulse 1.5s ease-in-out infinite; }
+        .header-actions { display: flex; align-items: center; gap: 8px; flex: 1; justify-content: flex-end; }
+        .icon-btn { background: transparent; border: 1px solid transparent; color: var(--text); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; cursor: pointer; transition: background 0.2s, border-color 0.2s; flex-shrink: 0; }
+        .icon-btn:hover { background: #1f1f1f; border-color: #2a2a2a; }
+        
+        /* Enhanced Search Bar */
+        .search-wrap { display: flex; align-items: center; background: transparent; border-radius: 999px; border: 1px solid transparent; padding: 0; overflow: hidden; transition: background 0.3s, border-color 0.3s; }
+        .search-wrap.open { background: #181818; border-color: #2a2a2a; }
+        .search-input { width: 0; padding: 0; border: none; background: transparent; color: var(--text); font-size: 14px; outline: none; transition: width 0.3s ease, padding 0.3s ease; }
+        .search-input::placeholder { color: #666; }
+        .search-wrap.open .search-input { width: 160px; padding: 8px 6px 8px 14px; }
+        .clear-search { display: none; background: transparent; border: none; color: var(--muted); font-size: 16px; cursor: pointer; padding: 0 10px; }
+        .clear-search:hover { color: var(--text); }
+        .search-wrap.open .clear-search { display: block; }
+
+        .drawer-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); opacity: 0; pointer-events: none; transition: opacity 0.3s ease; z-index: 200; }
+        .drawer-overlay.open { opacity: 1; pointer-events: auto; }
+        .drawer { position: fixed; top: 0; right: 0; height: 100vh; width: 280px; max-width: 85vw; background: #111; border-left: 1px solid var(--line); transform: translateX(100%); transition: transform 0.3s ease; z-index: 201; display: flex; flex-direction: column; }
+        .drawer.open { transform: translateX(0); }
+        .drawer-header { padding: 20px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; }
+        .drawer-logo { font-size: 18px; font-weight: bold; color: var(--green); letter-spacing: 1px; display: flex; align-items: center; gap: 8px; }
+        .drawer-nav { padding: 20px 12px; display: flex; flex-direction: column; gap: 6px; }
+        .drawer-nav a { color: var(--muted); text-decoration: none; padding: 14px 16px; border-radius: 10px; font-size: 16px; display: flex; align-items: center; gap: 12px; transition: background 0.2s, color 0.2s; cursor: pointer; }
+        .drawer-nav a:hover { background: #1f1f1f; color: var(--text); }
+        .drawer-nav a.active { background: rgba(29,185,84,0.12); color: var(--green); }
+        .drawer-footer { margin-top: auto; padding: 20px; color: #555; font-size: 12px; border-top: 1px solid var(--line); }
+
+        .hero { padding: 60px 20px; background: radial-gradient(ellipse at top left, rgba(29,185,84,0.25), transparent 60%), radial-gradient(ellipse at bottom right, rgba(52,152,219,0.20), transparent 60%), linear-gradient(135deg, #0f0f0f, #1a1a1a); border-bottom: 1px solid var(--line); text-align: center; position: relative; background-size: cover; background-position: center; }
+        .hero.has-image::before { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,0.6); z-index: 1; }
+        .hero-content { position: relative; z-index: 2; }
+        .hero h1 { font-size: 38px; color: var(--text); margin-bottom: 12px; line-height: 1.2; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+        .hero h1 span { color: var(--green); }
+        .hero p { color: #ccc; max-width: 500px; margin: 0 auto 24px; font-size: 16px; line-height: 1.5; text-shadow: 0 1px 5px rgba(0,0,0,0.5); }
+        .hero-btn { display: inline-block; background: var(--green); color: #000; padding: 12px 28px; border-radius: 999px; text-decoration: none; font-weight: bold; transition: transform 0.2s; }
+        .hero-btn:hover { transform: scale(1.05); }
+
+        .cat-nav { position: sticky; top: 60px; z-index: 90; background: rgba(10,10,10,0.95); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); padding: 14px 20px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+        .cat-btn { background: transparent; border: 1px solid #2a2a2a; color: var(--muted); padding: 10px 26px; border-radius: 999px; font-size: 14px; font-weight: 600; letter-spacing: 0.5px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 8px; }
+        .cat-btn:hover { color: var(--text); border-color: var(--green); }
+        .cat-btn.active { background: var(--green); color: #000; border-color: var(--green); box-shadow: 0 4px 14px rgba(29,185,84,0.35); }
+
+        /* Info Banner */
+        .info-banner { background: rgba(29,185,84,0.08); border-bottom: 1px solid rgba(29,185,84,0.2); color: #bbb; text-align: center; padding: 10px 20px; font-size: 13px; }
+        .info-banner strong { color: var(--green); }
+
+        .music-section { padding: 30px 20px 60px; max-width: 1100px; margin: 0 auto; }
+        .section-title { font-size: 22px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; }
+        .section-title small { color: var(--muted); font-size: 13px; font-weight: normal; }
+
+        .track-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px; }
+        .track-card { background: var(--card); border-radius: 10px; padding: 12px; transition: background 0.2s, transform 0.2s; cursor: pointer; }
+        .track-card:hover { background: var(--card-hover); transform: translateY(-3px); }
+        .cover { aspect-ratio: 1 / 1; border-radius: 8px; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 12px; }
+        .cover img { width: 100%; height: 100%; object-fit: cover; }
+        .cover-icon { font-size: 40px; opacity: 0.85; }
+        .play-btn { position: absolute; bottom: 8px; right: 8px; width: 40px; height: 40px; border-radius: 50%; background: var(--green); border: none; color: #000; display: flex; align-items: center; justify-content: center; font-size: 16px; cursor: pointer; opacity: 0; transform: scale(0.8); transition: opacity 0.2s, transform 0.2s; box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
+        .track-card:hover .play-btn { opacity: 1; transform: scale(1); }
+        .play-btn.playing { opacity: 1; transform: scale(1); }
+
+        .track-title { font-size: 15px; font-weight: 600; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .track-meta { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+        .genre-chip { color: var(--green); font-size: 11px; border: 1px solid rgba(29,185,84,0.4); padding: 1px 6px; border-radius: 999px; }
+        .buy-row { margin-top: 10px; padding-top: 10px; border-top: 1px solid #222; display: flex; align-items: center; justify-content: space-between; }
+        .price { color: var(--green); font-weight: bold; font-size: 14px; }
+        .buy-btn { background: transparent; border: 1px solid var(--green); color: var(--green); padding: 5px 12px; border-radius: 999px; font-size: 12px; cursor: pointer; transition: all 0.2s; }
+        .buy-btn:hover { background: var(--green); color: #000; }
+
+        .empty-state { text-align: center; padding: 60px 20px; background: var(--card); border: 1px dashed #2a2a2a; border-radius: 14px; }
+        .empty-icon { font-size: 48px; margin-bottom: 14px; }
+        .empty-state p { font-size: 18px; margin-bottom: 6px; }
+        .empty-state small { color: var(--muted); }
+
+        footer { text-align: center; padding: 30px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--line); }
+        .copyright-link { color: inherit; text-decoration: none; padding: 0 3px; transition: color 0.2s; }
+        .copyright-link:hover { color: var(--green); }
+
+        /* Modals */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 500; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .modal-overlay.open { display: flex; }
+        .modal { background: var(--card); border: 1px solid var(--line); border-radius: 16px; width: 100%; max-width: 450px; max-height: 80vh; overflow-y: auto; padding: 24px; position: relative; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .modal h2 { color: var(--green); margin-bottom: 12px; font-size: 20px; }
+        .modal p { color: #ccc; font-size: 14px; line-height: 1.6; white-space: pre-wrap; margin-bottom: 20px; }
+        .close-modal { position: absolute; top: 14px; right: 14px; background: transparent; border: none; color: var(--muted); font-size: 20px; cursor: pointer; }
+        .close-modal:hover { color: var(--text); }
+
+        /* Preview Modal Specific */
+        .preview-modal-content { text-align: center; }
+        .preview-modal-content .modal-icon { font-size: 46px; margin-bottom: 16px; }
+        .preview-modal-content h2 { color: var(--text); }
+        .preview-modal-content p { color: var(--muted); margin-bottom: 24px; }
+        .preview-actions { display: flex; gap: 10px; justify-content: center; }
+        .preview-actions .hero-btn { padding: 10px 20px; font-size: 14px; }
+        .preview-actions .btn-secondary { background: transparent; border: 1px solid #444; color: var(--text); padding: 10px 20px; border-radius: 999px; font-size: 14px; font-weight: bold; cursor: pointer; transition: all 0.2s; }
+        .preview-actions .btn-secondary:hover { border-color: var(--text); }
+
+        @media (max-width: 480px) { .search-wrap.open .search-input { width: 110px; } .logo { font-size: 17px; } }
+    </style>
+</head>
+<body>
+    <div id="splash">
+        <div class="vinyl-wrap"><div class="vinyl"><div class="label">DM</div></div></div>
+        <div class="splash-text">{{ app_name }}</div>
+        <div class="splash-sub">TUNING THE DECKS…</div>
+    </div>
+
+    <div id="main">
+        <header>
+            <div class="logo"><span class="logo-dot"></span> {{ app_name }}</div>
+            <div class="header-actions">
+                <div class="search-wrap" id="searchWrap">
+                    <input type="text" class="search-input" id="searchInput" placeholder="Title, artist, genre..." />
+                    <button class="clear-search" id="clearSearch">✕</button>
+                    <button class="icon-btn" id="searchToggle" aria-label="Search">🔍</button>
+                </div>
+                <button class="icon-btn" id="menuToggle" aria-label="Menu">☰</button>
+            </div>
+        </header>
+
+        <div class="drawer-overlay" id="drawerOverlay"></div>
+        <aside class="drawer" id="drawer">
+            <div class="drawer-header">
+                <span class="drawer-logo"><span class="logo-dot"></span> {{ app_name }}</span>
+                <button class="icon-btn" id="drawerClose" aria-label="Close">✕</button>
+            </div>
+            <nav class="drawer-nav">
+                <a href="/" class="active">🏠 Home</a>
+                <a id="btnAbout">ℹ️ About</a>
+                <a id="btnTerms">📜 Terms & Conditions</a>
+            </nav>
+            <div class="drawer-footer">© {{ app_name }}</div>
+        </aside>
+
+        <section class="hero {% if settings.hero_image %}has-image{% endif %}" 
+                 {% if settings.hero_image %}style="background-image: url('/static/uploads/{{ settings.hero_image }}');"{% endif %}>
+            <div class="hero-content">
+                <h1>Feel the rhythm of <span>{{ app_name }}</span></h1>
+                <p>Stream previews for free. Buy the tracks you love and download them forever.</p>
+                <a href="#music" class="hero-btn">▶ Explore Music</a>
+            </div>
+        </section>
+
+        <div class="cat-nav" id="catNav">
+            <button class="cat-btn active" data-cat="Music">🎤 Music</button>
+            <button class="cat-btn" data-cat="Instrumental">🎹 Instrumental</button>
+        </div>
+
+        <div class="info-banner">
+            🎧 Listen for <strong>{{ settings.preview_time }} seconds</strong> for free. Buy to download the full track.
+        </div>
+
+        <section class="music-section" id="music">
+            <div class="section-title">
+                <span id="sectionLabel">Music</span>
+                <small id="trackCount">{{ tracks|length }} tracks</small>
+            </div>
+
+            {% if tracks %}
+            <div class="track-grid" id="trackGrid">
+                {% for t in tracks %}
+                <!-- data-genre added for better searching -->
+                <div class="track-card" 
+                     data-category="{{ t.category }}" 
+                     data-title="{{ t.title|lower }}" 
+                     data-artist="{{ t.artist|lower }}"
+                     data-genre="{{ t.genre|lower }}">
+                    <div class="cover" style="background: linear-gradient(135deg, {{ t.color }}, #000);">
+                        {% if t.cover_image %}
+                            <img src="/static/uploads/{{ t.cover_image }}" alt="{{ t.title }} cover">
+                        {% else %}
+                            <span class="cover-icon">🎵</span>
+                        {% endif %}
+                        <button class="play-btn" data-file="/static/uploads/{{ t.filename }}" title="Preview">▶</button>
+                    </div>
+                    <div class="track-title">{{ t.title }}</div>
+                    <div class="track-meta">
+                        <span>{{ t.artist }}</span>
+                        <span class="genre-chip">{{ t.genre }}</span>
+                    </div>
+                    <div class="buy-row">
+                        <span class="price">
+                            {% if t.price > 0 %}GH₵ {{ '%.2f'|format(t.price) }}{% else %}Free{% endif %}
+                        </span>
+                        <button class="buy-btn">Buy & Download</button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <div id="noResults" class="empty-state" style="display: none; margin-top: 20px;">
+                <div class="empty-icon">🔍</div>
+                <p>No tracks found</p>
+                <small>Try a different category or search term.</small>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">🎧</div>
+                <p>No tracks yet</p>
+                <small>The owner hasn't uploaded any music. Check back soon.</small>
+            </div>
+            {% endif %}
+        </section>
+
+        <footer>
+            <a href="/login" class="copyright-link" title="Owner login">©</a>
+            {{ app_name }} — All rights reserved.
+        </footer>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal-overlay" id="modalAbout">
+        <div class="modal">
+            <button class="close-modal">&times;</button>
+            <h2>About {{ app_name }}</h2>
+            <p>{{ settings.about_text }}</p>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalTerms">
+        <div class="modal">
+            <button class="close-modal">&times;</button>
+            <h2>Terms & Conditions</h2>
+            <p>{{ settings.terms_text }}</p>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalPreview">
+        <div class="modal preview-modal-content">
+            <div class="modal-icon">⏱️</div>
+            <h2>Preview Ended</h2>
+            <p>You've reached the free preview limit of {{ settings.preview_time }} seconds. Purchase this track to listen to the full version and download it.</p>
+            <div class="preview-actions">
+                <button class="btn-secondary" id="closePreviewBtn">Got it</button>
+                <button class="hero-btn" style="padding: 10px 20px; font-size: 14px;">Buy Track</button>
+            </div>
+        </div>
+    </div>
+
+    <audio id="player" style="display:none;"></audio>
+
+    <script>
+        const PREVIEW_TIME = {{ settings.preview_time|int }};
+
+        /* Splash */
+        const SPLASH_MS = 3000;
+        function hideSplash() {
+            const s = document.getElementById("splash"); if (!s) return;
+            s.classList.add("hide");
+            document.getElementById("main").classList.add("show");
+            setTimeout(() => s.remove(), 900);
+        }
+        window.addEventListener("load", () => setTimeout(hideSplash, SPLASH_MS));
+        document.getElementById("splash").addEventListener("click", hideSplash);
+
+        /* Modals */
+        const overlayAbout = document.getElementById("modalAbout");
+        const overlayTerms = document.getElementById("modalTerms");
+        const overlayPreview = document.getElementById("modalPreview");
+        
+        document.getElementById("btnAbout").addEventListener("click", (e) => {
+            e.preventDefault(); closeDrawer(); overlayAbout.classList.add("open");
+        });
+        document.getElementById("btnTerms").addEventListener("click", (e) => {
+            e.preventDefault(); closeDrawer(); overlayTerms.classList.add("open");
+        });
+        document.getElementById("closePreviewBtn").addEventListener("click", () => {
+            overlayPreview.classList.remove("open");
+        });
+        
+        document.querySelectorAll(".close-modal").forEach(btn => {
+            btn.addEventListener("click", () => {
+                overlayAbout.classList.remove("open");
+                overlayTerms.classList.remove("open");
+            });
+        });
+        document.querySelectorAll(".modal-overlay").forEach(overlay => {
+            overlay.addEventListener("click", (e) => {
+                if(e.target === overlay) overlay.classList.remove("open");
+            });
+        });
+
+        /* Category Filter & Search */
+        const catBtns = document.querySelectorAll(".cat-btn");
+        const sectionLabel = document.getElementById("sectionLabel");
+        const searchInput = document.getElementById("searchInput");
+        const trackCards = document.querySelectorAll(".track-card");
+        const noResults = document.getElementById("noResults");
+        const trackCountLabel = document.getElementById("trackCount");
+
+        let currentCategory = "Music";
+        let currentSearch = "";
+
+        function filterTracks() {
+            let visibleCount = 0;
+            
+            // If searching, search across ALL categories. Otherwise, filter by tab.
+            const isSearching = currentSearch.length > 0;
+
+            trackCards.forEach(card => {
+                const matchesCat = card.dataset.category === currentCategory;
+                const matchesSearch = card.dataset.title.includes(currentSearch) || 
+                                      card.dataset.artist.includes(currentSearch) ||
+                                      card.dataset.genre.includes(currentSearch);
+                
+                // If searching, we ignore the category tab so they see all results
+                const shouldShow = isSearching ? matchesSearch : (matchesCat && matchesSearch);
+
+                if (shouldShow) {
+                    card.style.display = "block";
+                    visibleCount++;
+                } else {
+                    card.style.display = "none";
+                }
+            });
+
+            // Update labels
+            if (isSearching) {
+                sectionLabel.textContent = `Search Results for "${searchInput.value}"`;
+            } else {
+                sectionLabel.textContent = currentCategory === "Music" ? "Music (Vocals)" : "Instrumentals";
+            }
+            
+            trackCountLabel.textContent = `${visibleCount} tracks`;
+            
+            if (noResults) {
+                noResults.style.display = visibleCount === 0 && trackCards.length > 0 ? "block" : "none";
+            }
+        }
+
+        // Category clicks
+        catBtns.forEach(btn => {
+            btn.addEventListener("click", () => {
+                catBtns.forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                currentCategory = btn.dataset.cat;
+                // If they click a tab while searching, clear the search
+                if (currentSearch) {
+                    searchInput.value = "";
+                    currentSearch = "";
+                }
+                filterTracks();
+            });
+        });
+
+        // Search input
+        searchInput.addEventListener("input", (e) => {
+            currentSearch = e.target.value.toLowerCase().trim();
+            filterTracks();
+        });
+
+        // Initial filter on load
+        filterTracks();
+
+        /* Drawer & Search Toggle */
+        const drawer = document.getElementById("drawer");
+        const overlay = document.getElementById("drawerOverlay");
+        const searchWrap = document.getElementById("searchWrap");
+        const searchToggle = document.getElementById("searchToggle");
+        const clearSearchBtn = document.getElementById("clearSearch");
+
+        document.getElementById("menuToggle").addEventListener("click", () => { drawer.classList.add("open"); overlay.classList.add("open"); });
+        function closeDrawer() { drawer.classList.remove("open"); overlay.classList.remove("open"); }
+        document.getElementById("drawerClose").addEventListener("click", closeDrawer);
+        overlay.addEventListener("click", closeDrawer);
+
+        searchToggle.addEventListener("click", e => {
+            e.stopPropagation();
+            searchWrap.classList.add("open");
+            setTimeout(() => searchInput.focus(), 100);
+        });
+
+        // Clear button logic
+        clearSearchBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            searchInput.value = "";
+            currentSearch = "";
+            filterTracks();
+            searchInput.focus();
+        });
+
+        document.addEventListener("click", e => {
+            if (!searchWrap.contains(e.target) && searchInput.value.trim() === "") searchWrap.classList.remove("open");
+        });
+        document.addEventListener("keydown", e => {
+            if (e.key === "Escape") { 
+                searchWrap.classList.remove("open"); 
+                closeDrawer(); 
+                overlayAbout.classList.remove("open"); 
+                overlayTerms.classList.remove("open");
+                overlayPreview.classList.remove("open");
+            }
+        });
+
+        /* Playback with Preview Limit */
+        const player = document.getElementById("player");
+        let currentBtn = null;
+
+        document.querySelectorAll(".play-btn").forEach(btn => {
+            btn.addEventListener("click", e => {
+                e.stopPropagation();
+                const src = btn.dataset.file;
+                if (!src) return;
+                
+                if (currentBtn === btn && !player.paused) {
+                    player.pause(); btn.textContent = "▶"; btn.classList.remove("playing"); currentBtn = null;
+                } else {
+                    if (currentBtn) { currentBtn.textContent = "▶"; currentBtn.classList.remove("playing"); }
+                    player.src = src; 
+                    player.play().catch(() => {});
+                    btn.textContent = "⏸"; btn.classList.add("playing"); currentBtn = btn;
+                }
+            });
+        });
+
+        /* Preview Timer Logic */
+        player.addEventListener("timeupdate", () => {
+            if (PREVIEW_TIME > 0 && player.currentTime >= PREVIEW_TIME) {
+                player.pause();
+                player.currentTime = 0; 
+                if (currentBtn) { currentBtn.textContent = "▶"; currentBtn.classList.remove("playing"); }
+                currentBtn = null;
+                overlayPreview.classList.add("open");
+            }
+        });
+
+        player.addEventListener("ended", () => {
+            if (currentBtn) { currentBtn.textContent = "▶"; currentBtn.classList.remove("playing"); }
+            currentBtn = null;
+        });
+    </script>
+</body>
+</html>

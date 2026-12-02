@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings — {{ app_name }}</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        :root { --green: #1db954; --bg: #0a0a0a; --card: #161616; --text: #eee; --muted: #888; --line: #222; --red: #e74c3c; }
+        body { font-family: -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+        header { position: sticky; top: 0; z-index: 100; background: rgba(10,10,10,0.92); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); padding: 14px 20px; height: 60px; display: flex; align-items: center; justify-content: space-between; }
+        .logo { font-size: 18px; font-weight: bold; color: var(--green); letter-spacing: 1px; display: flex; align-items: center; gap: 8px; }
+        .logo-dot { width: 10px; height: 10px; background: var(--green); border-radius: 50%; }
+        .badge { font-size: 10px; padding: 3px 8px; background: rgba(29,185,84,0.15); color: var(--green); border-radius: 999px; letter-spacing: 1px; margin-left: 8px; }
+        .actions { display: flex; gap: 8px; }
+        .btn { background: transparent; border: 1px solid #2a2a2a; color: var(--text); padding: 8px 16px; border-radius: 999px; font-size: 13px; cursor: pointer; text-decoration: none; transition: all 0.2s; }
+        .btn:hover { border-color: var(--green); color: var(--green); }
+        .btn.danger:hover { border-color: var(--red); color: var(--red); }
+
+        .wrap { max-width: 700px; margin: 0 auto; padding: 28px 20px 60px; }
+        .page-title h1 { font-size: 24px; margin-bottom: 6px; }
+        .page-sub { color: var(--muted); font-size: 14px; margin-bottom: 22px; }
+        
+        .alert { padding: 12px 16px; border-radius: 10px; font-size: 14px; margin-bottom: 18px; text-align: center; }
+        .alert.error { background: rgba(231,76,60,0.12); border: 1px solid rgba(231,76,60,0.5); color: var(--red); }
+        .alert.success { background: rgba(29,185,84,0.12); border: 1px solid rgba(29,185,84,0.5); color: var(--green); }
+
+        .form-card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px; margin-bottom: 24px; }
+        .form-card h2 { font-size: 17px; margin-bottom: 18px; color: var(--green); border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+        
+        .field { margin-bottom: 16px; }
+        .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 1.5px; }
+        .field input, .field textarea { width: 100%; padding: 12px 14px; background: #0f0f0f; border: 1px solid var(--line); border-radius: 10px; color: var(--text); font-size: 14px; outline: none; font-family: inherit; transition: border-color 0.2s; }
+        .field input:focus, .field textarea:focus { border-color: var(--green); }
+        .field textarea { resize: vertical; min-height: 100px; }
+        .field input[type="file"] { padding: 8px; }
+        .hint { font-size: 11px; color: #555; margin-top: 4px; }
+
+        .submit-btn { width: 100%; padding: 14px; background: var(--green); color: #000; border: none; border-radius: 999px; font-weight: bold; font-size: 15px; cursor: pointer; margin-top: 10px; transition: transform 0.2s; }
+        .submit-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(29,185,84,0.35); }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <span class="logo-dot"></span> {{ app_name }}
+            <span class="badge">ADMIN</span>
+        </div>
+        <div class="actions">
+            <a href="/admin" class="btn">← Back</a>
+            <a href="/logout" class="btn danger">Logout</a>
+        </div>
+    </header>
+
+    <div class="wrap">
+        <div class="page-title"><h1>⚙️ Settings</h1></div>
+        <p class="page-sub">Customize your app appearance and rules.</p>
+
+        {% if error %}<div class="alert error">{{ error }}</div>{% endif %}
+        {% if success %}<div class="alert success">{{ success }}</div>{% endif %}
+
+        <form method="POST" enctype="multipart/form-data">
+            <div class="form-card">
+                <h2>🔒 Admin Security</h2>
+                <div class="field">
+                    <label>Change Password</label>
+                    <input type="password" name="new_password" placeholder="Leave blank to keep current password">
+                    <div class="hint">Current password is required to log in.</div>
+                </div>
+            </div>
+
+            <div class="form-card">
+                <h2>🎨 Appearance & Previews</h2>
+                <div class="field">
+                    <label>Hero Background Image</label>
+                    {% if settings.hero_image %}
+                    <div style="margin-bottom: 10px; font-size: 12px; color: var(--green);">✓ Currently uploaded</div>
+                    {% endif %}
+                    <input type="file" name="hero_image" accept="image/*">
+                    <div class="hint">Upload a new image to replace the hero banner gradient.</div>
+                </div>
+                <div class="field">
+                    <label>Free Preview Time (Seconds)</label>
+                    <input type="number" name="preview_time" value="{{ settings.preview_time }}" min="0" step="1" required>
+                    <div class="hint">Customers can play tracks for this long before being prompted to buy. (0 = no limit)</div>
+                </div>
+            </div>
+
+            <div class="form-card">
+                <h2>📝 App Content</h2>
+                <div class="field">
+                    <label>About the Artist / App</label>
+                    <textarea name="about_text" placeholder="Write a brief bio or info...">{{ settings.about_text }}</textarea>
+                </div>
+                <div class="field">
+                    <label>Terms and Conditions</label>
+                    <textarea name="terms_text" placeholder="Write your rules for buying/downloading...">{{ settings.terms_text }}</textarea>
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn">Save All Settings</button>
+        </form>
+    </div>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owner Login — {{ app_name }}</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --green: #1db954;
+            --bg: #0a0a0a;
+            --card: #161616;
+            --text: #eee;
+            --muted: #888;
+            --line: #222;
+            --red: #e74c3c;
+        }
+        body {
+            font-family: -apple-system, "Segoe UI", sans-serif;
+            background:
+                radial-gradient(ellipse at top, rgba(29,185,84,0.15), transparent 60%),
+                radial-gradient(ellipse at bottom, rgba(52,152,219,0.10), transparent 60%),
+                var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex; align-items: center; justify-content: center;
+            padding: 20px;
+        }
+
+        .login-card {
+            width: 100%; max-width: 360px;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 44px 28px 32px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+            position: relative;
+            animation: fadeIn 0.5s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .back-link {
+            position: absolute; top: 14px; left: 14px;
+            color: var(--muted); text-decoration: none;
+            font-size: 20px; width: 34px; height: 34px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; transition: background 0.2s, color 0.2s;
+        }
+        .back-link:hover { background: #222; color: var(--text); }
+
+        .vinyl-mini {
+            width: 92px; height: 92px;
+            border-radius: 50%;
+            margin: 0 auto 22px;
+            background:
+                radial-gradient(circle, #222 0%, #111 40%, #000 55%, #111 70%, #000 100%),
+                repeating-radial-gradient(circle, #111 0px, #111 2px, #000 3px, #000 4px);
+            position: relative;
+            display: flex; align-items: center; justify-content: center;
+            animation: spin 4s linear infinite;
+            box-shadow: 0 0 25px rgba(29,185,84,0.35);
+        }
+        .vinyl-mini::before {
+            content: ""; position: absolute;
+            width: 55%; height: 55%; border-radius: 50%;
+            background: radial-gradient(circle, #333 0%, #1a1a1a 60%, transparent 70%);
+        }
+        .vinyl-mini .label-mini {
+            width: 34%; height: 34%; border-radius: 50%;
+            background: radial-gradient(circle, #1db954, #0d7a35);
+            z-index: 2; display: flex; align-items: center; justify-content: center;
+            font-weight: bold; color: #000; font-size: 10px; letter-spacing: 1px;
+            position: relative;
+        }
+        .vinyl-mini .label-mini::after {
+            content: ""; position: absolute;
+            width: 6px; height: 6px; background: #0a0a0a;
+            border-radius: 50%; box-shadow: 0 0 0 2px #000;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        h1 {
+            text-align: center; color: var(--green);
+            font-size: 22px; margin-bottom: 6px; letter-spacing: 1px;
+        }
+        .subtitle {
+            text-align: center; color: var(--muted);
+            font-size: 13px; margin-bottom: 26px;
+        }
+
+        label {
+            display: block; font-size: 11px;
+            color: var(--muted); margin-bottom: 6px;
+            text-transform: uppercase; letter-spacing: 1.5px;
+        }
+        input {
+            width: 100%; padding: 14px 16px;
+            background: #0f0f0f;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            color: var(--text); font-size: 18px;
+            letter-spacing: 6px;
+            text-align: center;
+            outline: none; margin-bottom: 16px;
+            transition: border-color 0.2s, background 0.2s;
+        }
+        input:focus {
+            border-color: var(--green);
+            background: #101010;
+        }
+        input::placeholder { color: #555; letter-spacing: 2px; font-size: 14px; }
+
+        .error-msg {
+            background: rgba(231,76,60,0.12);
+            border: 1px solid rgba(231,76,60,0.5);
+            color: var(--red);
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 16px;
+            text-align: center;
+            animation: shake 0.35s ease;
+        }
+        @keyframes shake {
+            0%,100% { transform: translateX(0); }
+            25%     { transform: translateX(-5px); }
+            75%     { transform: translateX(5px); }
+        }
+
+        .login-btn {
+            width: 100%; padding: 13px;
+            background: var(--green); color: #000;
+            border: none; border-radius: 999px;
+            font-weight: bold; font-size: 15px;
+            cursor: pointer; margin-top: 6px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            letter-spacing: 0.5px;
+        }
+        .login-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(29,185,84,0.35);
+        }
+        .login-btn:active { transform: translateY(0); }
+
+        .hint {
+            text-align: center; color: #555;
+            font-size: 12px; margin-top: 22px;
+        }
+        .hint .dot { color: var(--green); }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <a href="/" class="back-link" title="Back to home">←</a>
+
+        <div class="vinyl-mini">
+            <div class="label-mini">DM</div>
+        </div>
+
+        <h1>Owner Login</h1>
+        <p class="subtitle">Enter password to manage {{ app_name }}</p>
+
+        {% if error %}
+        <div class="error-msg">{{ error }}</div>
+        {% endif %}
+
+        <form action="/login" method="POST">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password"
+                   placeholder="••••" inputmode="numeric"
+                   autocomplete="current-password" autofocus required>
+
+            <button type="submit" class="login-btn">Unlock</button>
+        </form>
+
+        <p class="hint"><span class="dot">●</span> Only the app owner can log in.</p>
+    </div>
+</body>
+</html>
